@@ -40,6 +40,18 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * Returns a validator pattern as it is sent to JavaScript: without the PCRE-only `D` (dollar end only) modifier.
+     *
+     * @param string $pattern Regular expression of the validator, with `/` delimiters.
+     */
+    protected function toJsPattern(string $pattern): string
+    {
+        $flagsOffset = (int) strrpos($pattern, '/') + 1;
+
+        return substr($pattern, 0, $flagsOffset) . str_replace('D', '', substr($pattern, $flagsOffset));
+    }
+
+    /**
      * Destroys application in Yii::$app by setting it to null.
      */
     protected function destroyApplication(): void

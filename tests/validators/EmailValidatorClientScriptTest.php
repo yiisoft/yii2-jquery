@@ -34,8 +34,8 @@ final class EmailValidatorClientScriptTest extends TestCase
         $validator = Yii::createObject(EmailValidator::class);
 
         $modelValidator->attrA = 'test@example.com';
-        $pattern = $validator->pattern;
-        $fullPattern = $validator->fullPattern;
+        $pattern = $this->toJsPattern($validator->pattern);
+        $fullPattern = $this->toJsPattern($validator->fullPattern);
 
         self::assertSame(
             <<<JS
@@ -56,8 +56,8 @@ final class EmailValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => $validator->pattern,
-                'fullPattern' => $validator->fullPattern,
+                'pattern' => $pattern,
+                'fullPattern' => $fullPattern,
                 'allowName' => false,
                 'message' => 'attrA is not a valid email address.',
                 'enableIDN' => false,
@@ -110,8 +110,8 @@ final class EmailValidatorClientScriptTest extends TestCase
 
         $validator = Yii::createObject(['class' => EmailValidator::class, 'enableIDN' => true]);
 
-        $pattern = $validator->pattern;
-        $fullPattern = $validator->fullPattern;
+        $pattern = $this->toJsPattern($validator->pattern);
+        $fullPattern = $this->toJsPattern($validator->fullPattern);
 
         self::assertSame(
             <<<JS
@@ -132,8 +132,8 @@ final class EmailValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => $validator->pattern,
-                'fullPattern' => $validator->fullPattern,
+                'pattern' => $pattern,
+                'fullPattern' => $fullPattern,
                 'allowName' => false,
                 'message' => 'attrA is not a valid email address.',
                 'enableIDN' => true,

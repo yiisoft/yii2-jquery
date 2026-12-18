@@ -53,7 +53,7 @@ final class NumberValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => $validator->numberPattern,
+                'pattern' => $this->toJsPattern($validator->numberPattern),
                 'message' => 'attrA must be a number.',
                 'skipOnEmpty' => 1,
             ],

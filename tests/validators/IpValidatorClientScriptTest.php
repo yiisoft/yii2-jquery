@@ -37,9 +37,10 @@ final class IpValidatorClientScriptTest extends TestCase
 
         /** @var string $ipParsePattern */
         $ipParsePattern = $this->invokeMethod($validator, 'getIpParsePattern');
+        $ipParsePattern = $this->toJsPattern($ipParsePattern);
 
-        $ipv4 = $validator->ipv4Pattern;
-        $ipv6 = $validator->ipv6Pattern;
+        $ipv4 = $this->toJsPattern($validator->ipv4Pattern);
+        $ipv6 = $this->toJsPattern($validator->ipv6Pattern);
 
         self::assertSame(
             <<<JS
@@ -63,8 +64,8 @@ final class IpValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'ipv4Pattern' => $validator->ipv4Pattern,
-                'ipv6Pattern' => $validator->ipv6Pattern,
+                'ipv4Pattern' => $ipv4,
+                'ipv6Pattern' => $ipv6,
                 'messages' => [
                     'ipv6NotAllowed' => 'attrA must not be an IPv6 address.',
                     'ipv4NotAllowed' => 'attrA must not be an IPv4 address.',
@@ -102,9 +103,10 @@ final class IpValidatorClientScriptTest extends TestCase
 
         /** @var string $ipParsePattern */
         $ipParsePattern = $this->invokeMethod($validator, 'getIpParsePattern');
+        $ipParsePattern = $this->toJsPattern($ipParsePattern);
 
-        $ipv4 = $validator->ipv4Pattern;
-        $ipv6 = $validator->ipv6Pattern;
+        $ipv4 = $this->toJsPattern($validator->ipv4Pattern);
+        $ipv6 = $this->toJsPattern($validator->ipv6Pattern);
 
         self::assertSame(
             <<<JS
@@ -128,8 +130,8 @@ final class IpValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'ipv4Pattern' => $validator->ipv4Pattern,
-                'ipv6Pattern' => $validator->ipv6Pattern,
+                'ipv4Pattern' => $ipv4,
+                'ipv6Pattern' => $ipv6,
                 'messages' => [
                     'ipv6NotAllowed' => 'attrA must not be an IPv6 address.',
                     'ipv4NotAllowed' => 'attrA must not be an IPv4 address.',
@@ -167,9 +169,10 @@ final class IpValidatorClientScriptTest extends TestCase
 
         /** @var string $ipParsePattern */
         $ipParsePattern = $this->invokeMethod($validator, 'getIpParsePattern');
+        $ipParsePattern = $this->toJsPattern($ipParsePattern);
 
-        $ipv4 = $validator->ipv4Pattern;
-        $ipv6 = $validator->ipv6Pattern;
+        $ipv4 = $this->toJsPattern($validator->ipv4Pattern);
+        $ipv6 = $this->toJsPattern($validator->ipv6Pattern);
 
         self::assertSame(
             <<<JS
@@ -193,8 +196,8 @@ final class IpValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'ipv4Pattern' => $validator->ipv4Pattern,
-                'ipv6Pattern' => $validator->ipv6Pattern,
+                'ipv4Pattern' => $ipv4,
+                'ipv6Pattern' => $ipv6,
                 'messages' => [
                     'ipv6NotAllowed' => 'attrA must not be an IPv6 address.',
                     'ipv4NotAllowed' => 'attrA must not be an IPv4 address.',
@@ -232,9 +235,10 @@ final class IpValidatorClientScriptTest extends TestCase
 
         /** @var string $ipParsePattern */
         $ipParsePattern = $this->invokeMethod($validator, 'getIpParsePattern');
+        $ipParsePattern = $this->toJsPattern($ipParsePattern);
 
-        $ipv4 = $validator->ipv4Pattern;
-        $ipv6 = $validator->ipv6Pattern;
+        $ipv4 = $this->toJsPattern($validator->ipv4Pattern);
+        $ipv6 = $this->toJsPattern($validator->ipv6Pattern);
 
         self::assertSame(
             <<<JS
@@ -258,8 +262,8 @@ final class IpValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'ipv4Pattern' => $validator->ipv4Pattern,
-                'ipv6Pattern' => $validator->ipv6Pattern,
+                'ipv4Pattern' => $ipv4,
+                'ipv6Pattern' => $ipv6,
                 'messages' => [
                     'ipv6NotAllowed' => 'attrA must not be an IPv6 address.',
                     'ipv4NotAllowed' => 'attrA must not be an IPv4 address.',
