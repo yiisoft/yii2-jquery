@@ -269,7 +269,7 @@ class ActiveFormClientScript extends BaseObject implements ClientScriptInterface
             $options['error'] = $field->errorOptions['tag'] ?? 'span';
         }
 
-        $options['encodeError'] = !isset($field->errorOptions['encode']) || $field->errorOptions['encode'];
+        $options['encodeError'] = !isset($field->errorOptions['encode']) || (bool) $field->errorOptions['encode'];
 
         return $options;
     }
