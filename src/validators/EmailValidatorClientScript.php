@@ -44,8 +44,11 @@ class EmailValidatorClientScript extends BaseObject implements ClientValidatorSc
     public function getClientOptions(Validator $validator, Model $model, string $attribute): array
     {
         $options = [
-            'pattern' => new JsExpression($validator->pattern),
-            'fullPattern' => new JsExpression($validator->fullPattern),
+            // 'D' (dollar end only) is a PCRE modifier that JavaScript does not have
+            'pattern' => new JsExpression((string) preg_replace('/D(?=[a-zA-Z]*$)/', '', $validator->pattern)),
+            'fullPattern' => new JsExpression(
+                (string) preg_replace('/D(?=[a-zA-Z]*$)/', '', $validator->fullPattern),
+            ),
             'allowName' => $validator->allowName,
             'message' => $validator->getFormattedClientMessage(
                 $validator->message,

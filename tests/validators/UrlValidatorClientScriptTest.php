@@ -37,7 +37,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             <<<JS
-            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i,"message":"attrA is not a valid URL.","enableIDN":false,"skipOnEmpty":1});
+            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\\n]*$)/i,"message":"attrA is not a valid URL.","enableIDN":false,"skipOnEmpty":1});
             JS,
             $validator->clientValidateAttribute($modelValidator, 'attrA', Yii::$app->view),
             'Should return correct validation script.',
@@ -51,7 +51,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i',
+                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\n]*$)/i',
                 'message' => 'attrA is not a valid URL.',
                 'enableIDN' => false,
                 'skipOnEmpty' => 1,
@@ -120,6 +120,24 @@ final class UrlValidatorClientScriptTest extends TestCase
         );
     }
 
+    public function testClientOptionsOmitDollarEndOnlyModifier(): void
+    {
+        $modelValidator = new FakedValidationModel();
+
+        $validator = Yii::createObject(
+            [
+                'class' => UrlValidator::class,
+                'pattern' => '/^{schemes}:\/\/[a-z.]+$/iD',
+            ],
+        );
+
+        self::assertEquals(
+            new JsExpression('/^(http|https):\/\/[a-z.]+$/i'),
+            $validator->getClientOptions($modelValidator, 'attrA')['pattern'],
+            "Pattern must keep JavaScript flags and drop 'D'.",
+        );
+    }
+
     public function testClientValidateAttributeWithDefaultScheme(): void
     {
         $modelValidator = new FakedValidationModel();
@@ -130,7 +148,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             <<<JS
-            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i,"message":"attrA is not a valid URL.","enableIDN":false,"skipOnEmpty":1,"defaultScheme":"https"});
+            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\\n]*$)/i,"message":"attrA is not a valid URL.","enableIDN":false,"skipOnEmpty":1,"defaultScheme":"https"});
             JS,
             $validator->clientValidateAttribute($modelValidator, 'attrA', Yii::$app->view),
             'Should return correct validation script.',
@@ -144,7 +162,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i',
+                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\n]*$)/i',
                 'message' => 'attrA is not a valid URL.',
                 'enableIDN' => false,
                 'skipOnEmpty' => 1,
@@ -173,7 +191,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             <<<JS
-            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i,"message":"attrA is not a valid URL.","enableIDN":true,"skipOnEmpty":1});
+            yii.validation.url(value, messages, {"pattern":/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\\n]*$)/i,"message":"attrA is not a valid URL.","enableIDN":true,"skipOnEmpty":1});
             JS,
             $validator->clientValidateAttribute($modelValidator, 'attrA', Yii::$app->view),
             'Should return correct validation script.',
@@ -187,7 +205,7 @@ final class UrlValidatorClientScriptTest extends TestCase
 
         self::assertSame(
             [
-                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#])/i',
+                'pattern' => '/^(http|https):\/\/(([A-Z0-9][A-Z0-9_-]*)(\.[A-Z0-9][A-Z0-9_-]*)+)(?::\d{1,5})?(?:$|[?\/#][^\n]*$)/i',
                 'message' => 'attrA is not a valid URL.',
                 'enableIDN' => true,
                 'skipOnEmpty' => 1,

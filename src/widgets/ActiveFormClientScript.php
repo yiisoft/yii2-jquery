@@ -22,8 +22,10 @@ use yii\widgets\ActiveForm;
 use yii\widgets\ActiveFormAsset;
 
 use function array_diff_assoc;
+use function array_filter;
 use function implode;
 use function in_array;
+use function is_array;
 use function is_string;
 use function preg_split;
 
@@ -154,6 +156,24 @@ class ActiveFormClientScript extends BaseObject implements ClientScriptInterface
     }
 
     /**
+     * Builds a jQuery selector matching an element that has all the given CSS classes.
+     *
+     * @param mixed $class CSS classes as a space-separated string or a list of them.
+     *
+     * @return string The selector, or an empty string when there is no class.
+     */
+    private function buildClassSelector(mixed $class): string
+    {
+        if (is_array($class)) {
+            $class = implode(' ', array_filter($class, is_string(...)));
+        }
+
+        $classes = preg_split('/\s+/', is_string($class) ? $class : '', -1, PREG_SPLIT_NO_EMPTY);
+
+        return $classes === [] || $classes === false ? '' : '.' . implode('.', $classes);
+    }
+
+    /**
      * Encodes form options that differ from the defaults.
      *
      * @return array<string, mixed> The encoded options for the ActiveForm widget, excluding defaults.
@@ -162,10 +182,7 @@ class ActiveFormClientScript extends BaseObject implements ClientScriptInterface
     {
         $options = [
             'encodeErrorSummary' => $form->encodeErrorSummary,
-            'errorSummary' => '.' . implode(
-                '.',
-                preg_split('/\s+/', $form->errorSummaryCssClass, -1, PREG_SPLIT_NO_EMPTY),
-            ),
+            'errorSummary' => $this->buildClassSelector($form->errorSummaryCssClass),
             'validateOnSubmit' => $form->validateOnSubmit,
             'errorCssClass' => $form->errorCssClass,
             'successCssClass' => $form->successCssClass,
@@ -247,15 +264,12 @@ class ActiveFormClientScript extends BaseObject implements ClientScriptInterface
         if (isset($field->selectors['error'])) {
             $options['error'] = $field->selectors['error'];
         } elseif (isset($field->errorOptions['class'])) {
-            $options['error'] = '.' . implode(
-                '.',
-                preg_split('/\s+/', $field->errorOptions['class'], -1, PREG_SPLIT_NO_EMPTY),
-            );
+            $options['error'] = $this->buildClassSelector($field->errorOptions['class']);
         } else {
             $options['error'] = $field->errorOptions['tag'] ?? 'span';
         }
 
-        $options['encodeError'] = !isset($field->errorOptions['encode']) || $field->errorOptions['encode'];
+        $options['encodeError'] = !isset($field->errorOptions['encode']) || (bool) $field->errorOptions['encode'];
 
         return $options;
     }

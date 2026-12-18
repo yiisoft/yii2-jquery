@@ -324,6 +324,47 @@ final class ActiveFormClientScriptTest extends TestCase
         );
     }
 
+    public function testGetClientOptionsForFieldWithErrorOptionsClassWithoutSelector(): void
+    {
+        $model = new DynamicModel(['name']);
+
+        $model->addRule(['name'], 'required');
+
+        ob_start();
+        ob_implicit_flush(false);
+
+        $form = ActiveForm::begin(
+            [
+                'id' => 'w0',
+                'view' => Yii::$app->view,
+            ],
+        );
+
+        $field = $form->field($model, 'name');
+
+        unset($field->selectors['error']);
+
+        $cases = [
+            ['', ''],
+            ['   ', ''],
+            [['first', '', 'second third'], '.first.second.third'],
+        ];
+
+        foreach ($cases as [$class, $selector]) {
+            $field->errorOptions = ['class' => $class];
+
+            self::assertSame(
+                $selector,
+                $form->clientScript->getClientOptions($field)['error'] ?? null,
+                'Selector must list the classes, or be empty without any.',
+            );
+        }
+
+        $form::end();
+
+        ob_get_clean();
+    }
+
     public function testGetClientOptionsForFieldWithFieldLevelAjaxValidation(): void
     {
         $model = new DynamicModel(['name']);
@@ -425,6 +466,40 @@ final class ActiveFormClientScriptTest extends TestCase
             $expression,
             "Should wrap validation JS in an if-statement with 'whenClient'.",
         );
+    }
+
+    public function testGetClientOptionsWithErrorSummaryCssClassWithoutSelector(): void
+    {
+        ob_start();
+        ob_implicit_flush(false);
+
+        $form = ActiveForm::begin(
+            [
+                'id' => 'w0',
+                'view' => Yii::$app->view,
+                'errorSummaryCssClass' => '',
+            ],
+        );
+
+        $cases = [
+            ['', ''],
+            ['   ', ''],
+            ['first second', '.first.second'],
+        ];
+
+        foreach ($cases as [$class, $selector]) {
+            $form->errorSummaryCssClass = $class;
+
+            self::assertSame(
+                $selector,
+                $form->clientScript->getClientOptions($form)['errorSummary'] ?? null,
+                'Selector must list the classes, or be empty without any.',
+            );
+        }
+
+        $form::end();
+
+        ob_get_clean();
     }
 
     public function testRegisterClientScript(): void

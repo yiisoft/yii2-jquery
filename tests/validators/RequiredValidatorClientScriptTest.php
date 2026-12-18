@@ -91,6 +91,29 @@ final class RequiredValidatorClientScriptTest extends TestCase
         );
     }
 
+    public function testClientOptionsKeepLiteralPlaceholdersOfRequiredValue(): void
+    {
+        $modelValidator = new FakedValidationModel();
+
+        $validator = Yii::createObject(
+            [
+                'class' => RequiredValidator::class,
+                'requiredValue' => '{attribute} or {value}',
+                'message' => '{attribute} must be "{requiredValue}", got {value}.',
+            ],
+        );
+
+        self::assertSame(
+            [
+                'message' => 'attrA must be "{attribute} or {value}", got {value}.',
+                'messageParts' => ['attrA must be "{attribute} or {value}", got ', '.'],
+                'requiredValue' => '{attribute} or {value}',
+            ],
+            $validator->getClientOptions($modelValidator, 'attrA'),
+            'Placeholders inside the required value must stay literal.',
+        );
+    }
+
     public function testClientValidateAttributeWithStrictMode(): void
     {
         $modelValidator = new FakedValidationModel();
