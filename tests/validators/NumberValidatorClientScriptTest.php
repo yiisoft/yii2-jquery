@@ -75,6 +75,33 @@ final class NumberValidatorClientScriptTest extends TestCase
     /**
      * @see https://github.com/yiisoft/yii2/issues/3118
      */
+    public function testClientOptionsOmitDollarEndOnlyModifier(): void
+    {
+        $modelValidator = new FakedValidationModel();
+
+        $validator = Yii::createObject(
+            [
+                'class' => NumberValidator::class,
+                'integerPattern' => '/^[+-]?\d+$/D',
+                'numberPattern' => '/^[-+]?[0-9]*\.?[0-9]+$/iD',
+            ],
+        );
+
+        self::assertEquals(
+            new JsExpression('/^[-+]?[0-9]*\.?[0-9]+$/i'),
+            $validator->getClientOptions($modelValidator, 'attrA')['pattern'],
+            "Number pattern must keep JavaScript flags and drop 'D'.",
+        );
+
+        $validator->integerOnly = true;
+
+        self::assertEquals(
+            new JsExpression('/^[+-]?\d+$/'),
+            $validator->getClientOptions($modelValidator, 'attrA')['pattern'],
+            "Integer pattern must drop 'D'.",
+        );
+    }
+
     public function testClientValidateComparison(): void
     {
         $val = Yii::createObject(

@@ -59,7 +59,8 @@ class UrlValidatorClientScript extends BaseObject implements ClientValidatorScri
         }
 
         $options = [
-            'pattern' => new JsExpression($pattern),
+            // 'D' (dollar end only) is a PCRE modifier that JavaScript does not have
+            'pattern' => new JsExpression((string) preg_replace('/D(?=[a-zA-Z]*$)/', '', $pattern)),
             'message' => $validator->getFormattedClientMessage(
                 $validator->message,
                 ['attribute' => $model->getAttributeLabel($attribute)],

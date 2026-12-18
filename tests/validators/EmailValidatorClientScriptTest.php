@@ -78,6 +78,32 @@ final class EmailValidatorClientScriptTest extends TestCase
         );
     }
 
+    public function testClientOptionsOmitDollarEndOnlyModifier(): void
+    {
+        $modelValidator = new FakedValidationModel();
+
+        $validator = Yii::createObject(
+            [
+                'class' => EmailValidator::class,
+                'pattern' => '/^[a-z]+@[a-z]+$/D',
+                'fullPattern' => '/^[^@]*<[a-z]+@[a-z]+>$/iD',
+            ],
+        );
+
+        $clientOptions = $validator->getClientOptions($modelValidator, 'attrA');
+
+        self::assertEquals(
+            new JsExpression('/^[a-z]+@[a-z]+$/'),
+            $clientOptions['pattern'],
+            "Pattern must drop 'D'.",
+        );
+        self::assertEquals(
+            new JsExpression('/^[^@]*<[a-z]+@[a-z]+>$/i'),
+            $clientOptions['fullPattern'],
+            "Full pattern must keep JavaScript flags and drop 'D'.",
+        );
+    }
+
     public function testClientValidateAttributeWithEnableIDN(): void
     {
         $modelValidator = new FakedValidationModel();

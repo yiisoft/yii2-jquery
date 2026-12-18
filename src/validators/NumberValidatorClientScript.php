@@ -45,10 +45,11 @@ class NumberValidatorClientScript extends BaseObject implements ClientValidatorS
     {
         $label = $model->getAttributeLabel($attribute);
 
+        $pattern = $validator->integerOnly ? $validator->integerPattern : $validator->numberPattern;
+
         $options = [
-            'pattern' => new JsExpression(
-                $validator->integerOnly ? $validator->integerPattern : $validator->numberPattern,
-            ),
+            // 'D' (dollar end only) is a PCRE modifier that JavaScript does not have
+            'pattern' => new JsExpression((string) preg_replace('/D(?=[a-zA-Z]*$)/', '', $pattern)),
             'message' => $validator->getFormattedClientMessage(
                 $validator->message,
                 ['attribute' => $label],

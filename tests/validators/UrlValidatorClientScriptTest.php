@@ -120,6 +120,24 @@ final class UrlValidatorClientScriptTest extends TestCase
         );
     }
 
+    public function testClientOptionsOmitDollarEndOnlyModifier(): void
+    {
+        $modelValidator = new FakedValidationModel();
+
+        $validator = Yii::createObject(
+            [
+                'class' => UrlValidator::class,
+                'pattern' => '/^{schemes}:\/\/[a-z.]+$/iD',
+            ],
+        );
+
+        self::assertEquals(
+            new JsExpression('/^(http|https):\/\/[a-z.]+$/i'),
+            $validator->getClientOptions($modelValidator, 'attrA')['pattern'],
+            "Pattern must keep JavaScript flags and drop 'D'.",
+        );
+    }
+
     public function testClientValidateAttributeWithDefaultScheme(): void
     {
         $modelValidator = new FakedValidationModel();
